@@ -1,5 +1,20 @@
+
 const mongoose = require('mongoose');
+
+let promise;
+
 module.exports = async () => {
-  try { await mongoose.connect(process.env.MONGO_URI); console.log('MongoDB connected'); }
-  catch (e) { console.error('DB error:', e.message); process.exit(1); }
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
+  }
+
+  if (!promise) {
+    promise = mongoose.connect(process.env.MONGO_URI)
+      .catch((error) => {
+        promise = null;
+        throw error;
+      });
+  }
+
+  return promise;
 };
